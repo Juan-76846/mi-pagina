@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Compensación EV — Fotómetro y Gris Medio</title>
+  <style>
+    :root {
+      --bg: #0f141a;
+      --panel: #161d26;
+      --panel-2: #1c2530;
+      --text: #f3efe6;
+      --muted: #b8c0c8;
+      --gold: #d6b26e;
+      --gold-soft: rgba(214, 178, 110, 0.16);
+      --border: rgba(243, 239, 230, 0.14);
+      --danger: #e06c6c;
+      --warn: #e5b55a;
+      --ok: #6cc29b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .wrap {
+      padding: 16px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--panel) 0%, #121820 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .title {
+      margin: 2px 0 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab:hover {
+      color: var(--text);
+      border-color: rgba(214, 178, 110, 0.45);
+    }
+
+    .tab[aria-selected="true"] {
+      background: var(--gold-soft);
+      color: var(--text);
+      border-color: var(--gold);
+      box-shadow: inset 0 0 0 1px rgba(214, 178, 110, 0.25);
+    }
+
+    .viewport {
+      position: relative;
+      height: 235px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0a0d12;
+      margin-bottom: 14px;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      transition: filter 0.12s linear, transform 0.12s linear;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge-row {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .pill {
+      background: rgba(15, 20, 26, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(243, 239, 230, 0.18);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill.gold {
+      border-color: rgba(214, 178, 110, 0.55);
+      color: var(--gold);
+    }
+
+    .clip-alert {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 3;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .clip-alert.ok {
+      background: rgba(18, 42, 33, 0.9);
+      border-color: rgba(108, 194, 155, 0.55);
+      color: #c9f2de;
+    }
+
+    .clip-alert.warn {
+      background: rgba(54, 41, 16, 0.92);
+      border-color: rgba(229, 181, 90, 0.65);
+      color: #fbe4b2;
+    }
+
+    .clip-alert.danger {
+      background: rgba(62, 20, 24, 0.93);
+      border-color: rgba(224, 108, 108, 0.7);
+      color: #ffd0d0;
+    }
+
+    .controls {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .ev-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .ev-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .scale-marks {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meter-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .meter-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2b3440 0%, #5b6572 45%, var(--gold) 50%, #5b6572 55%, #2b3440 100%);
+      border: 1px solid var(--border);
+    }
+
+    .meter-needle {
+      position: absolute;
+      top: -5px;
+      width: 4px;
+      height: 20px;
+      background: var(--text);
+      border-radius: 2px;
+      transform: translateX(-50%);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+      transition: left 0.14s ease;
+    }
+
+    .feedback {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+      background: rgba(214, 178, 110, 0.08);
+      border-left: 3px solid var(--gold);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+    }
+
+    .feedback strong {
+      color: var(--gold);
+    }
+
+    .btn-hint {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid rgba(214, 178, 110, 0.5);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-hint:hover {
+      background: var(--gold-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <div>
+          <div class="eyebrow">Laboratorio interactivo · Fotómetro</div>
+          <h1 class="title">Compensación de exposición (EV)</h1>
+        </div>
+        <button class="btn-hint" id="btnIdeal" type="button">Aplicar EV recomendado</button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Escenarios de medición">
+        <button class="tab" role="tab" aria-selected="true" data-scene="snow">1. Nieve</button>
+        <button class="tab" role="tab" aria-selected="false" data-scene="gray">2. Carta gris 18%</button>
+        <button class="tab" role="tab" aria-selected="false" data-scene="shadow">3. Sombra / negro</button>
+      </div>
+
+      <div class="viewport">
+        <div class="badge-row">
+          <span class="pill gold" id="sceneTag">Escenario: Nieve brillante</span>
+          <span class="pill" id="meterReadout">Fotómetro: 0.0 EV</span>
+        </div>
+
+        <div class="scene" id="sceneCanvas"></div>
+
+        <div class="clip-alert ok" id="clipAlert">
+          <span id="clipText">Exposición equilibrada</span>
+          <span id="clipBadge">SIN RECORTE</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="ev-top">
+          <label for="evSlider" style="font-size:13px;font-weight:600;">Compensación EV</label>
+          <span class="ev-value" id="evDisplay">0.0 EV</span>
+        </div>
+        <input id="evSlider" type="range" min="-2" max="2" step="0.5" value="0" />
+        <div class="scale-marks">
+          <span>-2</span><span>-1.5</span><span>-1</span><span>-0.5</span><span>0</span><span>+0.5</span><span>+1</span><span>+1.5</span><span>+2</span>
+        </div>
+
+        <div class="meter-box">
+          <div class="meter-label">
+            <span>Subexposición (-)</span>
+            <span>Gris medio (0)</span>
+            <span>Sobreexposición (+)</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-needle" id="needle" style="left: 50%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedbackBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const SCENES = {
+      snow: {
+        tag: "Escenario: Nieve brillante",
+        idealEv: 1.5,
+        baseBrightness: 1.0,
+        svg: `
+          <svg viewBox="0 0 800 320" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9fc4e8"/>
+                <stop offset="100%" stop-color="#e8f2fc"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="320" fill="url(#skyS)"/>
+            <polygon points="0,230 190,95 380,230" fill="#c7d8e8"/>
+            <polygon points="240,230 470,70 720,230" fill="#d7e5f2"/>
+            <polygon points="480,230 690,115 800,200 800,230" fill="#b8cde0"/>
+            <rect y="210" width="800" height="110" fill="#f5f8fb"/>
+            <circle cx="395" cy="198" r="24" fill="#2c3540"/>
+            <rect x="377" y="220" width="36" height="44" rx="6" fill="#1e252e"/>
+          </svg>
+        `,
+        explain: (ev) => {
+          if (ev < 0.5) return "<strong>Engaño de la nieve:</strong> con EV bajo o en 0, el fotómetro intenta convertir la nieve blanca en gris y la deja apagada.";
+          if (ev <= 2) return "<strong>Compensación acertada:</strong> abrir (+1 a +2 EV) devuelve la blancura luminosa conservando textura en las cumbres.";
+          return "";
+        }
+      },
+      gray: {
+        tag: "Escenario: Carta gris 18%",
+        idealEv: 0,
+        baseBrightness: 1.0,
+        svg: `
+          <svg viewBox="0 0 800 320" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <rect width="800" height="320" fill="#2a3139"/>
+            <rect x="190" y="45" width="420" height="230" rx="14" fill="#747474" stroke="#9c9c9c" stroke-width="3"/>
+            <text x="400" y="150" text-anchor="middle" fill="#e6e6e6" font-size="26" font-weight="700" font-family="sans-serif">18% GRAY</text>
+            <text x="400" y="186" text-anchor="middle" fill="#dcdcdc" font-size="16" font-family="sans-serif">Referencia neutra del fotómetro</text>
+          </svg>
+        `,
+        explain: (ev) => {
+          if (Math.abs(ev) <= 0.5) return "<strong>Referencia neutra:</strong> la carta gris coincide con la calibración del fotómetro; 0 EV mantiene el tono equilibrado.";
+          return ev > 0
+            ? "<strong>Aclaras la referencia:</strong> al sumar EV sobre una carta gris ya correcta, elevas el brillo general."
+            : "<strong>Oscureces la referencia:</strong> al restar EV sobre una carta gris ya correcta, pierdes luminosidad.";
+        }
+      },
+      shadow: {
+        tag: "Escenario: Sombra / negro profundo",
+        idealEv: -1.5,
+        baseBrightness: 1.0,
+        svg: `
+          <svg viewBox="0 0 800 320" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <rect width="800" height="320" fill="#171b20"/>
+            <rect x="120" y="38" width="560" height="244" rx="16" fill="#101317" stroke="#2c343d" stroke-width="2"/>
+            <circle cx="400" cy="122" r="42" fill="#28303a"/>
+            <path d="M275,282 C275,205 330,175 400,175 C470,175 525,205 525,282 Z" fill="#1c2229"/>
+            <text x="400" y="252" text-anchor="middle" fill="#8b97a6" font-size="15" font-family="sans-serif">Tejido oscuro con textura</text>
+          </svg>
+        `,
+        explain: (ev) => {
+          if (ev > -0.5) return "<strong>Engaño de las sombras:</strong> el fotómetro intenta levantar el negro hacia gris y lava el contraste.";
+          return "<strong>Compensación acertada:</strong> cerrar (-1 a -2 EV) preserva los negros profundos sin empastar del todo el detalle.";
+        }
+      }
+    };
+
+    let currentScene = "snow";
+    const tabs = document.querySelectorAll(".tab");
+    const slider = document.getElementById("evSlider");
+    const sceneCanvas = document.getElementById("sceneCanvas");
+    const sceneTag = document.getElementById("sceneTag");
+    const evDisplay = document.getElementById("evDisplay");
+    const meterReadout = document.getElementById("meterReadout");
+    const needle = document.getElementById("needle");
+    const clipAlert = document.getElementById("clipAlert");
+    const clipText = document.getElementById("clipText");
+    const clipBadge = document.getElementById("clipBadge");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const btnIdeal = document.getElementById("btnIdeal");
+
+    function formatEv(v) {
+      return (v > 0 ? "+" : "") + v.toFixed(1) + " EV";
+    }
+
+    function render() {
+      const ev = parseFloat(slider.value);
+      const data = SCENES[currentScene];
+
+      sceneTag.textContent = data.tag;
+      evDisplay.textContent = formatEv(ev);
+      meterReadout.textContent = `Compensación: ${formatEv(ev)}`;
+
+      const brightness = Math.pow(2, ev * 0.45);
+      const contrast = ev > 1.5 ? 0.86 : ev < -1.5 ? 0.88 : 1.02;
+      sceneCanvas.innerHTML = data.svg;
+      sceneCanvas.style.filter = `brightness(${brightness.toFixed(2)}) contrast(${contrast})`;
+
+      const pct = ((ev + 2) / 4) * 100;
+      needle.style.left = `${pct}%`;
+
+      clipAlert.classList.remove("ok", "warn", "danger");
+
+      if (currentScene === "snow" && ev >= 2) {
+        clipAlert.classList.add("danger");
+        clipText.textContent = "Aviso: altas luces quemadas (pérdida de detalle en nieve)";
+        clipBadge.textContent = "RECORTE BLANCOS";
+      } else if (currentScene === "shadow" && ev <= -2) {
+        clipAlert.classList.add("danger");
+        clipText.textContent = "Aviso: sombras empastadas (negros sin textura)";
+        clipBadge.textContent = "RECORTE NEGROS";
+      } else if (Math.abs(ev - data.idealEv) >= 1.5) {
+        clipAlert.classList.add("warn");
+        clipText.textContent = "Desviación notable respecto a la lectura esperada";
+        clipBadge.textContent = "REVISAR EV";
+      } else {
+        clipAlert.classList.add("ok");
+        clipText.textContent = "Rango tonal controlado";
+        clipBadge.textContent = "SIN RECORTE";
+      }
+
+      feedbackBox.innerHTML = data.explain(ev);
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
+        tab.setAttribute("aria-selected", "true");
+        currentScene = tab.dataset.scene;
+        slider.value = "0";
+        render();
+      });
+    });
+
+    slider.addEventListener("input", render);
+
+    btnIdeal.addEventListener("click", () => {
+      slider.value = String(SCENES[currentScene].idealEv);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
