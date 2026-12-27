@@ -1,0 +1,1134 @@
+<html>
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=windows-1252">
+<meta name=Generator content="Microsoft Word 15 (filtered)">
+<style>
+<!--
+ /* Font Definitions */
+ @font-face
+	{font-family:"Cambria Math";
+	panose-1:2 4 5 3 5 4 6 3 2 4;}
+@font-face
+	{font-family:Calibri;
+	panose-1:2 15 5 2 2 2 4 3 2 4;}
+ /* Style Definitions */
+ p.MsoNormal, li.MsoNormal, div.MsoNormal
+	{margin-top:0cm;
+	margin-right:0cm;
+	margin-bottom:8.0pt;
+	margin-left:0cm;
+	line-height:107%;
+	font-size:11.0pt;
+	font-family:"Calibri",sans-serif;}
+.MsoChpDefault
+	{font-size:11.0pt;
+	font-family:"Calibri",sans-serif;}
+.MsoPapDefault
+	{margin-bottom:8.0pt;
+	line-height:107%;}
+@page WordSection1
+	{size:595.3pt 841.9pt;
+	margin:70.85pt 3.0cm 70.85pt 3.0cm;}
+div.WordSection1
+	{page:WordSection1;}
+-->
+</style>
+
+</head>
+
+<body lang=ES style='word-wrap:break-word'>
+
+<div class=WordSection1>
+
+<p class=MsoNormal>&lt;!DOCTYPE html&gt;</p>
+
+<p class=MsoNormal>&lt;html lang=&quot;es&quot;&gt;</p>
+
+<p class=MsoNormal>&lt;head&gt;</p>
+
+<p class=MsoNormal>  &lt;meta charset=&quot;UTF-8&quot; /&gt;</p>
+
+<p class=MsoNormal>  &lt;meta name=&quot;viewport&quot;
+content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;</p>
+
+<p class=MsoNormal>  &lt;title&gt;Simulador de Compensación EV — Fotómetro y
+Gris Medio&lt;/title&gt;</p>
+
+<p class=MsoNormal>  &lt;style&gt;</p>
+
+<p class=MsoNormal>    :root {</p>
+
+<p class=MsoNormal>      --bg: #0f141a;</p>
+
+<p class=MsoNormal>      --panel: #161d26;</p>
+
+<p class=MsoNormal>      --panel-2: #1c2530;</p>
+
+<p class=MsoNormal>      --text: #f3efe6;</p>
+
+<p class=MsoNormal>      --muted: #b8c0c8;</p>
+
+<p class=MsoNormal>      --gold: #d6b26e;</p>
+
+<p class=MsoNormal>      --gold-soft: rgba(214, 178, 110, 0.16);</p>
+
+<p class=MsoNormal>      --border: rgba(243, 239, 230, 0.14);</p>
+
+<p class=MsoNormal>      --danger: #e06c6c;</p>
+
+<p class=MsoNormal>      --warn: #e5b55a;</p>
+
+<p class=MsoNormal>      --ok: #6cc29b;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    * { box-sizing: border-box; }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    html, body {</p>
+
+<p class=MsoNormal>      margin: 0;</p>
+
+<p class=MsoNormal>      padding: 0;</p>
+
+<p class=MsoNormal>      background: var(--bg);</p>
+
+<p class=MsoNormal>      color: var(--text);</p>
+
+<p class=MsoNormal>      font-family: system-ui, -apple-system, &quot;Segoe
+UI&quot;, Roboto, Helvetica, Arial, sans-serif;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .wrap {</p>
+
+<p class=MsoNormal>      padding: 16px;</p>
+
+<p class=MsoNormal>      max-width: 780px;</p>
+
+<p class=MsoNormal>      margin: 0 auto;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .card {</p>
+
+<p class=MsoNormal>      background: linear-gradient(180deg, var(--panel) 0%,
+#121820 100%);</p>
+
+<p class=MsoNormal>      border: 1px solid var(--border);</p>
+
+<p class=MsoNormal>      border-radius: 14px;</p>
+
+<p class=MsoNormal>      padding: 16px;</p>
+
+<p class=MsoNormal>      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .header {</p>
+
+<p class=MsoNormal>      display: flex;</p>
+
+<p class=MsoNormal>      flex-wrap: wrap;</p>
+
+<p class=MsoNormal>      justify-content: space-between;</p>
+
+<p class=MsoNormal>      align-items: baseline;</p>
+
+<p class=MsoNormal>      gap: 8px;</p>
+
+<p class=MsoNormal>      margin-bottom: 12px;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .eyebrow {</p>
+
+<p class=MsoNormal>      font-size: 11px;</p>
+
+<p class=MsoNormal>      letter-spacing: 0.12em;</p>
+
+<p class=MsoNormal>      text-transform: uppercase;</p>
+
+<p class=MsoNormal>      color: var(--gold);</p>
+
+<p class=MsoNormal>      font-weight: 700;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .title {</p>
+
+<p class=MsoNormal>      margin: 2px 0 0;</p>
+
+<p class=MsoNormal>      font-size: 18px;</p>
+
+<p class=MsoNormal>      font-weight: 700;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .tabs {</p>
+
+<p class=MsoNormal>      display: grid;</p>
+
+<p class=MsoNormal>      grid-template-columns: repeat(3, 1fr);</p>
+
+<p class=MsoNormal>      gap: 8px;</p>
+
+<p class=MsoNormal>      margin-bottom: 14px;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .tab {</p>
+
+<p class=MsoNormal>      background: var(--panel-2);</p>
+
+<p class=MsoNormal>      color: var(--muted);</p>
+
+<p class=MsoNormal>      border: 1px solid var(--border);</p>
+
+<p class=MsoNormal>      border-radius: 10px;</p>
+
+<p class=MsoNormal>      padding: 10px 8px;</p>
+
+<p class=MsoNormal>      font-size: 13px;</p>
+
+<p class=MsoNormal>      font-weight: 600;</p>
+
+<p class=MsoNormal>      cursor: pointer;</p>
+
+<p class=MsoNormal>      transition: all 0.18s ease;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .tab:hover {</p>
+
+<p class=MsoNormal>      color: var(--text);</p>
+
+<p class=MsoNormal>      border-color: rgba(214, 178, 110, 0.45);</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .tab[aria-selected=&quot;true&quot;] {</p>
+
+<p class=MsoNormal>      background: var(--gold-soft);</p>
+
+<p class=MsoNormal>      color: var(--text);</p>
+
+<p class=MsoNormal>      border-color: var(--gold);</p>
+
+<p class=MsoNormal>      box-shadow: inset 0 0 0 1px rgba(214, 178, 110, 0.25);</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .viewport {</p>
+
+<p class=MsoNormal>      position: relative;</p>
+
+<p class=MsoNormal>      height: 235px;</p>
+
+<p class=MsoNormal>      border-radius: 12px;</p>
+
+<p class=MsoNormal>      overflow: hidden;</p>
+
+<p class=MsoNormal>      border: 1px solid var(--border);</p>
+
+<p class=MsoNormal>      background: #0a0d12;</p>
+
+<p class=MsoNormal>      margin-bottom: 14px;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .scene {</p>
+
+<p class=MsoNormal>      position: absolute;</p>
+
+<p class=MsoNormal>      inset: 0;</p>
+
+<p class=MsoNormal>      transition: filter 0.12s linear, transform 0.12s
+linear;</p>
+
+<p class=MsoNormal>      display: flex;</p>
+
+<p class=MsoNormal>      align-items: center;</p>
+
+<p class=MsoNormal>      justify-content: center;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .badge-row {</p>
+
+<p class=MsoNormal>      position: absolute;</p>
+
+<p class=MsoNormal>      top: 10px;</p>
+
+<p class=MsoNormal>      left: 10px;</p>
+
+<p class=MsoNormal>      right: 10px;</p>
+
+<p class=MsoNormal>      display: flex;</p>
+
+<p class=MsoNormal>      justify-content: space-between;</p>
+
+<p class=MsoNormal>      gap: 8px;</p>
+
+<p class=MsoNormal>      pointer-events: none;</p>
+
+<p class=MsoNormal>      z-index: 3;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .pill {</p>
+
+<p class=MsoNormal>      background: rgba(15, 20, 26, 0.82);</p>
+
+<p class=MsoNormal>      backdrop-filter: blur(6px);</p>
+
+<p class=MsoNormal>      border: 1px solid rgba(243, 239, 230, 0.18);</p>
+
+<p class=MsoNormal>      color: var(--text);</p>
+
+<p class=MsoNormal>      padding: 5px 10px;</p>
+
+<p class=MsoNormal>      border-radius: 999px;</p>
+
+<p class=MsoNormal>      font-size: 12px;</p>
+
+<p class=MsoNormal>      font-weight: 600;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .pill.gold {</p>
+
+<p class=MsoNormal>      border-color: rgba(214, 178, 110, 0.55);</p>
+
+<p class=MsoNormal>      color: var(--gold);</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .clip-alert {</p>
+
+<p class=MsoNormal>      position: absolute;</p>
+
+<p class=MsoNormal>      bottom: 10px;</p>
+
+<p class=MsoNormal>      left: 10px;</p>
+
+<p class=MsoNormal>      right: 10px;</p>
+
+<p class=MsoNormal>      z-index: 3;</p>
+
+<p class=MsoNormal>      padding: 8px 12px;</p>
+
+<p class=MsoNormal>      border-radius: 9px;</p>
+
+<p class=MsoNormal>      font-size: 12.5px;</p>
+
+<p class=MsoNormal>      font-weight: 600;</p>
+
+<p class=MsoNormal>      border: 1px solid transparent;</p>
+
+<p class=MsoNormal>      display: flex;</p>
+
+<p class=MsoNormal>      align-items: center;</p>
+
+<p class=MsoNormal>      justify-content: space-between;</p>
+
+<p class=MsoNormal>      gap: 10px;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .clip-alert.ok {</p>
+
+<p class=MsoNormal>      background: rgba(18, 42, 33, 0.9);</p>
+
+<p class=MsoNormal>      border-color: rgba(108, 194, 155, 0.55);</p>
+
+<p class=MsoNormal>      color: #c9f2de;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .clip-alert.warn {</p>
+
+<p class=MsoNormal>      background: rgba(54, 41, 16, 0.92);</p>
+
+<p class=MsoNormal>      border-color: rgba(229, 181, 90, 0.65);</p>
+
+<p class=MsoNormal>      color: #fbe4b2;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .clip-alert.danger {</p>
+
+<p class=MsoNormal>      background: rgba(62, 20, 24, 0.93);</p>
+
+<p class=MsoNormal>      border-color: rgba(224, 108, 108, 0.7);</p>
+
+<p class=MsoNormal>      color: #ffd0d0;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .controls {</p>
+
+<p class=MsoNormal>      background: var(--panel-2);</p>
+
+<p class=MsoNormal>      border: 1px solid var(--border);</p>
+
+<p class=MsoNormal>      border-radius: 12px;</p>
+
+<p class=MsoNormal>      padding: 14px;</p>
+
+<p class=MsoNormal>      margin-bottom: 12px;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .ev-top {</p>
+
+<p class=MsoNormal>      display: flex;</p>
+
+<p class=MsoNormal>      justify-content: space-between;</p>
+
+<p class=MsoNormal>      align-items: center;</p>
+
+<p class=MsoNormal>      margin-bottom: 8px;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .ev-value {</p>
+
+<p class=MsoNormal>      font-size: 18px;</p>
+
+<p class=MsoNormal>      font-weight: 800;</p>
+
+<p class=MsoNormal>      color: var(--gold);</p>
+
+<p class=MsoNormal>      font-variant-numeric: tabular-nums;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    input[type=&quot;range&quot;] {</p>
+
+<p class=MsoNormal>      width: 100%;</p>
+
+<p class=MsoNormal>      accent-color: var(--gold);</p>
+
+<p class=MsoNormal>      cursor: pointer;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .scale-marks {</p>
+
+<p class=MsoNormal>      display: grid;</p>
+
+<p class=MsoNormal>      grid-template-columns: repeat(9, 1fr);</p>
+
+<p class=MsoNormal>      font-size: 11px;</p>
+
+<p class=MsoNormal>      color: var(--muted);</p>
+
+<p class=MsoNormal>      text-align: center;</p>
+
+<p class=MsoNormal>      margin-top: 6px;</p>
+
+<p class=MsoNormal>      font-variant-numeric: tabular-nums;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .meter-box {</p>
+
+<p class=MsoNormal>      margin-top: 12px;</p>
+
+<p class=MsoNormal>      padding-top: 12px;</p>
+
+<p class=MsoNormal>      border-top: 1px solid var(--border);</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .meter-label {</p>
+
+<p class=MsoNormal>      display: flex;</p>
+
+<p class=MsoNormal>      justify-content: space-between;</p>
+
+<p class=MsoNormal>      font-size: 12px;</p>
+
+<p class=MsoNormal>      color: var(--muted);</p>
+
+<p class=MsoNormal>      margin-bottom: 6px;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .meter-track {</p>
+
+<p class=MsoNormal>      position: relative;</p>
+
+<p class=MsoNormal>      height: 10px;</p>
+
+<p class=MsoNormal>      border-radius: 999px;</p>
+
+<p class=MsoNormal>      background: linear-gradient(90deg, #2b3440 0%, #5b6572
+45%, var(--gold) 50%, #5b6572 55%, #2b3440 100%);</p>
+
+<p class=MsoNormal>      border: 1px solid var(--border);</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .meter-needle {</p>
+
+<p class=MsoNormal>      position: absolute;</p>
+
+<p class=MsoNormal>      top: -5px;</p>
+
+<p class=MsoNormal>      width: 4px;</p>
+
+<p class=MsoNormal>      height: 20px;</p>
+
+<p class=MsoNormal>      background: var(--text);</p>
+
+<p class=MsoNormal>      border-radius: 2px;</p>
+
+<p class=MsoNormal>      transform: translateX(-50%);</p>
+
+<p class=MsoNormal>      box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);</p>
+
+<p class=MsoNormal>      transition: left 0.14s ease;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .feedback {</p>
+
+<p class=MsoNormal>      font-size: 13px;</p>
+
+<p class=MsoNormal>      line-height: 1.45;</p>
+
+<p class=MsoNormal>      color: var(--text);</p>
+
+<p class=MsoNormal>      background: rgba(214, 178, 110, 0.08);</p>
+
+<p class=MsoNormal>      border-left: 3px solid var(--gold);</p>
+
+<p class=MsoNormal>      padding: 10px 12px;</p>
+
+<p class=MsoNormal>      border-radius: 0 10px 10px 0;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .feedback strong {</p>
+
+<p class=MsoNormal>      color: var(--gold);</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .btn-hint {</p>
+
+<p class=MsoNormal>      margin-top: 10px;</p>
+
+<p class=MsoNormal>      display: inline-flex;</p>
+
+<p class=MsoNormal>      align-items: center;</p>
+
+<p class=MsoNormal>      gap: 6px;</p>
+
+<p class=MsoNormal>      background: transparent;</p>
+
+<p class=MsoNormal>      color: var(--gold);</p>
+
+<p class=MsoNormal>      border: 1px solid rgba(214, 178, 110, 0.5);</p>
+
+<p class=MsoNormal>      border-radius: 8px;</p>
+
+<p class=MsoNormal>      padding: 6px 11px;</p>
+
+<p class=MsoNormal>      font-size: 12px;</p>
+
+<p class=MsoNormal>      font-weight: 600;</p>
+
+<p class=MsoNormal>      cursor: pointer;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    .btn-hint:hover {</p>
+
+<p class=MsoNormal>      background: var(--gold-soft);</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>  &lt;/style&gt;</p>
+
+<p class=MsoNormal>&lt;/head&gt;</p>
+
+<p class=MsoNormal>&lt;body&gt;</p>
+
+<p class=MsoNormal>  &lt;div class=&quot;wrap&quot;&gt;</p>
+
+<p class=MsoNormal>    &lt;div class=&quot;card&quot;&gt;</p>
+
+<p class=MsoNormal>      &lt;div class=&quot;header&quot;&gt;</p>
+
+<p class=MsoNormal>        &lt;div&gt;</p>
+
+<p class=MsoNormal>          &lt;div class=&quot;eyebrow&quot;&gt;Laboratorio
+interactivo · Fotómetro&lt;/div&gt;</p>
+
+<p class=MsoNormal>          &lt;h1 class=&quot;title&quot;&gt;Compensación de
+exposición (EV)&lt;/h1&gt;</p>
+
+<p class=MsoNormal>        &lt;/div&gt;</p>
+
+<p class=MsoNormal>        &lt;button class=&quot;btn-hint&quot;
+id=&quot;btnIdeal&quot; type=&quot;button&quot;&gt;Aplicar EV
+recomendado&lt;/button&gt;</p>
+
+<p class=MsoNormal>      &lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>      &lt;div class=&quot;tabs&quot;
+role=&quot;tablist&quot; aria-label=&quot;Escenarios de medición&quot;&gt;</p>
+
+<p class=MsoNormal>        &lt;button class=&quot;tab&quot;
+role=&quot;tab&quot; aria-selected=&quot;true&quot;
+data-scene=&quot;snow&quot;&gt;1. Nieve&lt;/button&gt;</p>
+
+<p class=MsoNormal>        &lt;button class=&quot;tab&quot;
+role=&quot;tab&quot; aria-selected=&quot;false&quot;
+data-scene=&quot;gray&quot;&gt;2. Carta gris 18%&lt;/button&gt;</p>
+
+<p class=MsoNormal>        &lt;button class=&quot;tab&quot;
+role=&quot;tab&quot; aria-selected=&quot;false&quot;
+data-scene=&quot;shadow&quot;&gt;3. Sombra / negro&lt;/button&gt;</p>
+
+<p class=MsoNormal>      &lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>      &lt;div class=&quot;viewport&quot;&gt;</p>
+
+<p class=MsoNormal>        &lt;div class=&quot;badge-row&quot;&gt;</p>
+
+<p class=MsoNormal>          &lt;span class=&quot;pill gold&quot;
+id=&quot;sceneTag&quot;&gt;Escenario: Nieve brillante&lt;/span&gt;</p>
+
+<p class=MsoNormal>          &lt;span class=&quot;pill&quot;
+id=&quot;meterReadout&quot;&gt;Fotómetro: 0.0 EV&lt;/span&gt;</p>
+
+<p class=MsoNormal>        &lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>        &lt;div class=&quot;scene&quot;
+id=&quot;sceneCanvas&quot;&gt;&lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>        &lt;div class=&quot;clip-alert ok&quot;
+id=&quot;clipAlert&quot;&gt;</p>
+
+<p class=MsoNormal>          &lt;span id=&quot;clipText&quot;&gt;Exposición
+equilibrada&lt;/span&gt;</p>
+
+<p class=MsoNormal>          &lt;span id=&quot;clipBadge&quot;&gt;SIN
+RECORTE&lt;/span&gt;</p>
+
+<p class=MsoNormal>        &lt;/div&gt;</p>
+
+<p class=MsoNormal>      &lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>      &lt;div class=&quot;controls&quot;&gt;</p>
+
+<p class=MsoNormal>        &lt;div class=&quot;ev-top&quot;&gt;</p>
+
+<p class=MsoNormal>          &lt;label for=&quot;evSlider&quot;
+style=&quot;font-size:13px;font-weight:600;&quot;&gt;Compensación
+EV&lt;/label&gt;</p>
+
+<p class=MsoNormal>          &lt;span class=&quot;ev-value&quot;
+id=&quot;evDisplay&quot;&gt;0.0 EV&lt;/span&gt;</p>
+
+<p class=MsoNormal>        &lt;/div&gt;</p>
+
+<p class=MsoNormal>        &lt;input id=&quot;evSlider&quot;
+type=&quot;range&quot; min=&quot;-2&quot; max=&quot;2&quot;
+step=&quot;0.5&quot; value=&quot;0&quot; /&gt;</p>
+
+<p class=MsoNormal>        &lt;div class=&quot;scale-marks&quot;&gt;</p>
+
+<p class=MsoNormal>         
+&lt;span&gt;-2&lt;/span&gt;&lt;span&gt;-1.5&lt;/span&gt;&lt;span&gt;-1&lt;/span&gt;&lt;span&gt;-0.5&lt;/span&gt;&lt;span&gt;0&lt;/span&gt;&lt;span&gt;+0.5&lt;/span&gt;&lt;span&gt;+1&lt;/span&gt;&lt;span&gt;+1.5&lt;/span&gt;&lt;span&gt;+2&lt;/span&gt;</p>
+
+<p class=MsoNormal>        &lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>        &lt;div class=&quot;meter-box&quot;&gt;</p>
+
+<p class=MsoNormal>          &lt;div class=&quot;meter-label&quot;&gt;</p>
+
+<p class=MsoNormal>            &lt;span&gt;Subexposición (-)&lt;/span&gt;</p>
+
+<p class=MsoNormal>            &lt;span&gt;Gris medio (0)&lt;/span&gt;</p>
+
+<p class=MsoNormal>            &lt;span&gt;Sobreexposición (+)&lt;/span&gt;</p>
+
+<p class=MsoNormal>          &lt;/div&gt;</p>
+
+<p class=MsoNormal>          &lt;div class=&quot;meter-track&quot;&gt;</p>
+
+<p class=MsoNormal>            &lt;div class=&quot;meter-needle&quot;
+id=&quot;needle&quot; style=&quot;left: 50%;&quot;&gt;&lt;/div&gt;</p>
+
+<p class=MsoNormal>          &lt;/div&gt;</p>
+
+<p class=MsoNormal>        &lt;/div&gt;</p>
+
+<p class=MsoNormal>      &lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>      &lt;div class=&quot;feedback&quot;
+id=&quot;feedbackBox&quot;&gt;&lt;/div&gt;</p>
+
+<p class=MsoNormal>    &lt;/div&gt;</p>
+
+<p class=MsoNormal>  &lt;/div&gt;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>  &lt;script&gt;</p>
+
+<p class=MsoNormal>    const SCENES = {</p>
+
+<p class=MsoNormal>      snow: {</p>
+
+<p class=MsoNormal>        tag: &quot;Escenario: Nieve brillante&quot;,</p>
+
+<p class=MsoNormal>        idealEv: 1.5,</p>
+
+<p class=MsoNormal>        baseBrightness: 1.0,</p>
+
+<p class=MsoNormal>        svg: `</p>
+
+<p class=MsoNormal>          &lt;svg viewBox=&quot;0 0 800 320&quot;
+width=&quot;100%&quot; height=&quot;100%&quot;
+preserveAspectRatio=&quot;xMidYMid slice&quot;&gt;</p>
+
+<p class=MsoNormal>            &lt;defs&gt;</p>
+
+<p class=MsoNormal>              &lt;linearGradient id=&quot;skyS&quot;
+x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;1&quot;&gt;</p>
+
+<p class=MsoNormal>                &lt;stop offset=&quot;0%&quot;
+stop-color=&quot;#9fc4e8&quot;/&gt;</p>
+
+<p class=MsoNormal>                &lt;stop offset=&quot;100%&quot;
+stop-color=&quot;#e8f2fc&quot;/&gt;</p>
+
+<p class=MsoNormal>              &lt;/linearGradient&gt;</p>
+
+<p class=MsoNormal>            &lt;/defs&gt;</p>
+
+<p class=MsoNormal>            &lt;rect width=&quot;800&quot;
+height=&quot;320&quot; fill=&quot;url(#skyS)&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;polygon points=&quot;0,230 190,95
+380,230&quot; fill=&quot;#c7d8e8&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;polygon points=&quot;240,230 470,70
+720,230&quot; fill=&quot;#d7e5f2&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;polygon points=&quot;480,230 690,115 800,200
+800,230&quot; fill=&quot;#b8cde0&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;rect y=&quot;210&quot; width=&quot;800&quot;
+height=&quot;110&quot; fill=&quot;#f5f8fb&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;circle cx=&quot;395&quot; cy=&quot;198&quot;
+r=&quot;24&quot; fill=&quot;#2c3540&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;rect x=&quot;377&quot; y=&quot;220&quot;
+width=&quot;36&quot; height=&quot;44&quot; rx=&quot;6&quot;
+fill=&quot;#1e252e&quot;/&gt;</p>
+
+<p class=MsoNormal>          &lt;/svg&gt;</p>
+
+<p class=MsoNormal>        `,</p>
+
+<p class=MsoNormal>        explain: (ev) =&gt; {</p>
+
+<p class=MsoNormal>          if (ev &lt; 0.5) return &quot;&lt;strong&gt;Engaño
+de la nieve:&lt;/strong&gt; con EV bajo o en 0, el fotómetro intenta convertir
+la nieve blanca en gris y la deja apagada.&quot;;</p>
+
+<p class=MsoNormal>          if (ev &lt;= 2) return
+&quot;&lt;strong&gt;Compensación acertada:&lt;/strong&gt; abrir (+1 a +2 EV)
+devuelve la blancura luminosa conservando textura en las cumbres.&quot;;</p>
+
+<p class=MsoNormal>          return &quot;&quot;;</p>
+
+<p class=MsoNormal>        }</p>
+
+<p class=MsoNormal>      },</p>
+
+<p class=MsoNormal>      gray: {</p>
+
+<p class=MsoNormal>        tag: &quot;Escenario: Carta gris 18%&quot;,</p>
+
+<p class=MsoNormal>        idealEv: 0,</p>
+
+<p class=MsoNormal>        baseBrightness: 1.0,</p>
+
+<p class=MsoNormal>        svg: `</p>
+
+<p class=MsoNormal>          &lt;svg viewBox=&quot;0 0 800 320&quot;
+width=&quot;100%&quot; height=&quot;100%&quot;
+preserveAspectRatio=&quot;xMidYMid slice&quot;&gt;</p>
+
+<p class=MsoNormal>            &lt;rect width=&quot;800&quot;
+height=&quot;320&quot; fill=&quot;#2a3139&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;rect x=&quot;190&quot; y=&quot;45&quot;
+width=&quot;420&quot; height=&quot;230&quot; rx=&quot;14&quot;
+fill=&quot;#747474&quot; stroke=&quot;#9c9c9c&quot;
+stroke-width=&quot;3&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;text x=&quot;400&quot; y=&quot;150&quot;
+text-anchor=&quot;middle&quot; fill=&quot;#e6e6e6&quot;
+font-size=&quot;26&quot; font-weight=&quot;700&quot;
+font-family=&quot;sans-serif&quot;&gt;18% GRAY&lt;/text&gt;</p>
+
+<p class=MsoNormal>            &lt;text x=&quot;400&quot; y=&quot;186&quot;
+text-anchor=&quot;middle&quot; fill=&quot;#dcdcdc&quot;
+font-size=&quot;16&quot; font-family=&quot;sans-serif&quot;&gt;Referencia
+neutra del fotómetro&lt;/text&gt;</p>
+
+<p class=MsoNormal>          &lt;/svg&gt;</p>
+
+<p class=MsoNormal>        `,</p>
+
+<p class=MsoNormal>        explain: (ev) =&gt; {</p>
+
+<p class=MsoNormal>          if (Math.abs(ev) &lt;= 0.5) return
+&quot;&lt;strong&gt;Referencia neutra:&lt;/strong&gt; la carta gris coincide
+con la calibración del fotómetro; 0 EV mantiene el tono equilibrado.&quot;;</p>
+
+<p class=MsoNormal>          return ev &gt; 0</p>
+
+<p class=MsoNormal>            ? &quot;&lt;strong&gt;Aclaras la
+referencia:&lt;/strong&gt; al sumar EV sobre una carta gris ya correcta, elevas
+el brillo general.&quot;</p>
+
+<p class=MsoNormal>            : &quot;&lt;strong&gt;Oscureces la
+referencia:&lt;/strong&gt; al restar EV sobre una carta gris ya correcta,
+pierdes luminosidad.&quot;;</p>
+
+<p class=MsoNormal>        }</p>
+
+<p class=MsoNormal>      },</p>
+
+<p class=MsoNormal>      shadow: {</p>
+
+<p class=MsoNormal>        tag: &quot;Escenario: Sombra / negro profundo&quot;,</p>
+
+<p class=MsoNormal>        idealEv: -1.5,</p>
+
+<p class=MsoNormal>        baseBrightness: 1.0,</p>
+
+<p class=MsoNormal>        svg: `</p>
+
+<p class=MsoNormal>          &lt;svg viewBox=&quot;0 0 800 320&quot;
+width=&quot;100%&quot; height=&quot;100%&quot;
+preserveAspectRatio=&quot;xMidYMid slice&quot;&gt;</p>
+
+<p class=MsoNormal>            &lt;rect width=&quot;800&quot;
+height=&quot;320&quot; fill=&quot;#171b20&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;rect x=&quot;120&quot; y=&quot;38&quot;
+width=&quot;560&quot; height=&quot;244&quot; rx=&quot;16&quot;
+fill=&quot;#101317&quot; stroke=&quot;#2c343d&quot;
+stroke-width=&quot;2&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;circle cx=&quot;400&quot; cy=&quot;122&quot;
+r=&quot;42&quot; fill=&quot;#28303a&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;path d=&quot;M275,282 C275,205 330,175
+400,175 C470,175 525,205 525,282 Z&quot; fill=&quot;#1c2229&quot;/&gt;</p>
+
+<p class=MsoNormal>            &lt;text x=&quot;400&quot; y=&quot;252&quot;
+text-anchor=&quot;middle&quot; fill=&quot;#8b97a6&quot;
+font-size=&quot;15&quot; font-family=&quot;sans-serif&quot;&gt;Tejido oscuro
+con textura&lt;/text&gt;</p>
+
+<p class=MsoNormal>          &lt;/svg&gt;</p>
+
+<p class=MsoNormal>        `,</p>
+
+<p class=MsoNormal>        explain: (ev) =&gt; {</p>
+
+<p class=MsoNormal>          if (ev &gt; -0.5) return
+&quot;&lt;strong&gt;Engaño de las sombras:&lt;/strong&gt; el fotómetro intenta
+levantar el negro hacia gris y lava el contraste.&quot;;</p>
+
+<p class=MsoNormal>          return &quot;&lt;strong&gt;Compensación
+acertada:&lt;/strong&gt; cerrar (-1 a -2 EV) preserva los negros profundos sin
+empastar del todo el detalle.&quot;;</p>
+
+<p class=MsoNormal>        }</p>
+
+<p class=MsoNormal>      }</p>
+
+<p class=MsoNormal>    };</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    let currentScene = &quot;snow&quot;;</p>
+
+<p class=MsoNormal>    const tabs =
+document.querySelectorAll(&quot;.tab&quot;);</p>
+
+<p class=MsoNormal>    const slider =
+document.getElementById(&quot;evSlider&quot;);</p>
+
+<p class=MsoNormal>    const sceneCanvas =
+document.getElementById(&quot;sceneCanvas&quot;);</p>
+
+<p class=MsoNormal>    const sceneTag =
+document.getElementById(&quot;sceneTag&quot;);</p>
+
+<p class=MsoNormal>    const evDisplay =
+document.getElementById(&quot;evDisplay&quot;);</p>
+
+<p class=MsoNormal>    const meterReadout =
+document.getElementById(&quot;meterReadout&quot;);</p>
+
+<p class=MsoNormal>    const needle =
+document.getElementById(&quot;needle&quot;);</p>
+
+<p class=MsoNormal>    const clipAlert =
+document.getElementById(&quot;clipAlert&quot;);</p>
+
+<p class=MsoNormal>    const clipText =
+document.getElementById(&quot;clipText&quot;);</p>
+
+<p class=MsoNormal>    const clipBadge =
+document.getElementById(&quot;clipBadge&quot;);</p>
+
+<p class=MsoNormal>    const feedbackBox =
+document.getElementById(&quot;feedbackBox&quot;);</p>
+
+<p class=MsoNormal>    const btnIdeal =
+document.getElementById(&quot;btnIdeal&quot;);</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    function formatEv(v) {</p>
+
+<p class=MsoNormal>      return (v &gt; 0 ? &quot;+&quot; : &quot;&quot;) +
+v.toFixed(1) + &quot; EV&quot;;</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    function render() {</p>
+
+<p class=MsoNormal>      const ev = parseFloat(slider.value);</p>
+
+<p class=MsoNormal>      const data = SCENES[currentScene];</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>      sceneTag.textContent = data.tag;</p>
+
+<p class=MsoNormal>      evDisplay.textContent = formatEv(ev);</p>
+
+<p class=MsoNormal>      meterReadout.textContent = `Compensación:
+${formatEv(ev)}`;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>      const brightness = Math.pow(2, ev * 0.45);</p>
+
+<p class=MsoNormal>      const contrast = ev &gt; 1.5 ? 0.86 : ev &lt; -1.5 ?
+0.88 : 1.02;</p>
+
+<p class=MsoNormal>      sceneCanvas.innerHTML = data.svg;</p>
+
+<p class=MsoNormal>      sceneCanvas.style.filter =
+`brightness(${brightness.toFixed(2)}) contrast(${contrast})`;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>      const pct = ((ev + 2) / 4) * 100;</p>
+
+<p class=MsoNormal>      needle.style.left = `${pct}%`;</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>      clipAlert.classList.remove(&quot;ok&quot;,
+&quot;warn&quot;, &quot;danger&quot;);</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>      if (currentScene === &quot;snow&quot; &amp;&amp; ev
+&gt;= 2) {</p>
+
+<p class=MsoNormal>        clipAlert.classList.add(&quot;danger&quot;);</p>
+
+<p class=MsoNormal>        clipText.textContent = &quot;Aviso: altas luces
+quemadas (pérdida de detalle en nieve)&quot;;</p>
+
+<p class=MsoNormal>        clipBadge.textContent = &quot;RECORTE BLANCOS&quot;;</p>
+
+<p class=MsoNormal>      } else if (currentScene === &quot;shadow&quot;
+&amp;&amp; ev &lt;= -2) {</p>
+
+<p class=MsoNormal>        clipAlert.classList.add(&quot;danger&quot;);</p>
+
+<p class=MsoNormal>        clipText.textContent = &quot;Aviso: sombras
+empastadas (negros sin textura)&quot;;</p>
+
+<p class=MsoNormal>        clipBadge.textContent = &quot;RECORTE NEGROS&quot;;</p>
+
+<p class=MsoNormal>      } else if (Math.abs(ev - data.idealEv) &gt;= 1.5) {</p>
+
+<p class=MsoNormal>        clipAlert.classList.add(&quot;warn&quot;);</p>
+
+<p class=MsoNormal>        clipText.textContent = &quot;Desviación notable
+respecto a la lectura esperada&quot;;</p>
+
+<p class=MsoNormal>        clipBadge.textContent = &quot;REVISAR EV&quot;;</p>
+
+<p class=MsoNormal>      } else {</p>
+
+<p class=MsoNormal>        clipAlert.classList.add(&quot;ok&quot;);</p>
+
+<p class=MsoNormal>        clipText.textContent = &quot;Rango tonal
+controlado&quot;;</p>
+
+<p class=MsoNormal>        clipBadge.textContent = &quot;SIN RECORTE&quot;;</p>
+
+<p class=MsoNormal>      }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>      feedbackBox.innerHTML = data.explain(ev);</p>
+
+<p class=MsoNormal>    }</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    tabs.forEach((tab) =&gt; {</p>
+
+<p class=MsoNormal>      tab.addEventListener(&quot;click&quot;, () =&gt; {</p>
+
+<p class=MsoNormal>        tabs.forEach((t) =&gt;
+t.setAttribute(&quot;aria-selected&quot;, &quot;false&quot;));</p>
+
+<p class=MsoNormal>        tab.setAttribute(&quot;aria-selected&quot;,
+&quot;true&quot;);</p>
+
+<p class=MsoNormal>        currentScene = tab.dataset.scene;</p>
+
+<p class=MsoNormal>        slider.value = &quot;0&quot;;</p>
+
+<p class=MsoNormal>        render();</p>
+
+<p class=MsoNormal>      });</p>
+
+<p class=MsoNormal>    });</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    slider.addEventListener(&quot;input&quot;, render);</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    btnIdeal.addEventListener(&quot;click&quot;, () =&gt; {</p>
+
+<p class=MsoNormal>      slider.value = String(SCENES[currentScene].idealEv);</p>
+
+<p class=MsoNormal>      render();</p>
+
+<p class=MsoNormal>    });</p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+<p class=MsoNormal>    render();</p>
+
+<p class=MsoNormal>  &lt;/script&gt;</p>
+
+<p class=MsoNormal>&lt;/body&gt;</p>
+
+<p class=MsoNormal>&lt;/html&gt;</p>
+
+</div>
+
+</body>
+
+</html>
